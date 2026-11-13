@@ -6,7 +6,7 @@
 /*   By: tboutill <boutillont@gmail.com>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/13 14:34:05 by tboutill          #+#    #+#             */
-/*   Updated: 2026/11/13 15:44:32 by tboutill         ###   ########.fr       */
+/*   Updated: 2026/11/13 15:49:23 by tboutill         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,7 +18,11 @@
 # include <stdlib.h>
 # include <stddef.h>
 
-# define BUFFER_SIZE 10
+# ifndef BUFFER_SIZE
+
+#  define BUFFER_SIZE 10
+
+# endif
 
 size_t		ft_strlen(const char *s);
 char		*ft_strjoin(char const *s1, char const *s2);
