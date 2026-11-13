@@ -6,35 +6,26 @@
 /*   By: tboutill <boutillont@gmail.com>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/13 14:33:56 by tboutill          #+#    #+#             */
-/*   Updated: 2026/11/13 16:04:48 by tboutill         ###   ########.fr       */
+/*   Updated: 2026/11/13 16:05:26 by tboutill         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "get_next_line.h"
 #include <fcntl.h>
 
-static char	*append_buffer(char *stash, char *buffer,
-		size_t *len, size_t *capacity)
+static char	*append_buffer(char *stash, char *buffer)
 {
 	char	*temp;
-	size_t	buffer_len;
 
-	buffer_len = ft_strlen(buffer);
-	if (*len + buffer_len + 1 > *capacity)
+	if (!stash)
 	{
-		while (*len + buffer_len + 1 > *capacity)
-			*capacity *= 2;
-		temp = malloc(*capacity);
-		if (!temp)
-			return (NULL);
-		if (stash)
-			ft_memcpy(temp, stash, *len);
-		free(stash);
-		stash = temp;
+		return (ft_strdup(buffer));
 	}
-	ft_memcpy(stash + *len, buffer, buffer_len + 1);
-	*len += buffer_len;
-	return (stash);
+	temp = ft_strjoin(stash, buffer);
+	if (!temp)
+		return (NULL);
+	free(stash);
+	return (temp);
 }
 
 char	*ft_strchr(const char *str, int c)
@@ -87,11 +78,10 @@ static char	*ft_str_after(const char *src, char c)
 	return (result);
 }
 
+
 char	*get_next_line(int fd)
 {
 	static char	*stash;
-	static size_t	len;
-	static size_t	capacity;
 	char		*line;
 	char		*new_stash;
 	char		*buffer;
@@ -99,30 +89,20 @@ char	*get_next_line(int fd)
 
 	if (fd < 0 || BUFFER_SIZE <= 0)
 		return (NULL);
-	if (!stash && !(stash = malloc(BUFFER_SIZE + 1)))
-		return (NULL);
-	if (!capacity)
-		capacity = BUFFER_SIZE + 1;
-	if (!len)
-		stash[0] = '\0';
 	buffer = malloc(BUFFER_SIZE + 1);
 	if (!buffer)
 		return (NULL);
-	while (!ft_strchr(stash, '\n')
-		&& (bytes_read = read(fd, buffer, BUFFER_SIZE)) > 0)
+	while (!ft_strchr(buffer, '\n') && (bytes_read = read(fd, buffer, BUFFER_SIZE)) > 0)
 	{
 		buffer[bytes_read] = '\0';
-		stash = append_buffer(stash, buffer, &len, &capacity);
-		if (!stash)
-			return (free(buffer), NULL);
+		stash = append_buffer(stash, buffer);
 	}
 	free(buffer);
 	if (!stash || !*stash)
-		return (free(stash), stash = NULL, NULL);
+		return (NULL);
 	line = ft_str_before(stash, '\n');
 	new_stash = ft_str_after(stash, '\n');
 	free(stash);
 	stash = new_stash;
-	len = ft_strlen(stash);
 	return (line);
 }
