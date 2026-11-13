@@ -6,7 +6,7 @@
 /*   By: tboutill <boutillont@gmail.com>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/13 14:33:56 by tboutill          #+#    #+#             */
-/*   Updated: 2026/11/13 15:44:32 by tboutill         ###   ########.fr       */
+/*   Updated: 2026/11/13 15:53:44 by tboutill         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -56,7 +56,7 @@ static char	*ft_str_before(const char *src, char c)
 
 	target = ft_strchr(src, c);
 	if (target)
-		len = target - src;
+		len = target - src + 1;
 	else
 		len = ft_strlen(src);
 	result = malloc(sizeof(char) * (len + 1));
@@ -78,24 +78,26 @@ static char	*ft_str_after(const char *src, char c)
 	return (result);
 }
 
+
 char	*get_next_line(int fd)
 {
 	static char	*stash;
 	char		*line;
 	char		*new_stash;
+	char		*buffer;
 	int			bytes_read;
-	char		buffer[BUFFER_SIZE + 1];
 
-	while (!ft_strchr(stash, '\n'))
+	if (fd < 0 || BUFFER_SIZE <= 0)
+		return (NULL);
+	buffer = malloc(BUFFER_SIZE + 1);
+	if (!buffer)
+		return (NULL);
+	while (!ft_strchr(stash, '\n') && (bytes_read = read(fd, buffer, BUFFER_SIZE)) > 0)
 	{
-		if (fd < 0 || BUFFER_SIZE <= 0)
-			return (NULL);
-		bytes_read = read(fd, buffer, BUFFER_SIZE);
-		if (bytes_read <= 0)
-			break ;
 		buffer[bytes_read] = '\0';
 		stash = append_buffer(stash, buffer);
 	}
+	free(buffer);
 	if (!stash || !*stash)
 		return (NULL);
 	line = ft_str_before(stash, '\n');
